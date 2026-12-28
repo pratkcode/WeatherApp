@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather</title>
+<meta name="theme-color" content="#101b2e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='20' cy='12' r='8' fill='%23ffc35c'/><path d='M9 27a6 6 0 0 1 0-12 8 8 0 0 1 15 2 5 5 0 0 1 0 10z' fill='%23dfe9f7'/></svg>">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="loading">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+
+<header class="bar">
+  <form id="search" role="search" autocomplete="off">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>
+    <input id="q" type="text" placeholder="Search for a city" aria-label="Search for a city" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+    <kbd>/</kbd>
+    <ul id="results" role="listbox" aria-label="Matching places" hidden></ul>
+  </form>
+  <div class="tools">
+    <button id="locate" class="tool" title="Use my location (L)" aria-label="Use my location"><svg viewBox="0 0 24 24"><path d="m20 4-7 17-2.5-7.5L3 11z"/></svg></button>
+    <button id="sound" class="tool" title="Weather sounds (S)" aria-label="Weather sounds" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16.500 9.500 5 5m0-5-5 5"/></svg></button>
+    <button id="speak" class="tool" title="Read the forecast aloud (R)" aria-label="Read the forecast aloud"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg></button>
+    <button id="help" class="tool" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.200 2.700c-.8.400-1.200 1-1.200 2.300M12 17.500v.1"/></svg></button>
+    <div class="units" role="group" aria-label="Units">
+      <button data-unit="f" aria-pressed="true">°F</button><button data-unit="c" aria-pressed="false">°C</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-label="Weather at the selected time">
+    <div class="where"><h1 id="place">Finding your weather</h1>
+      <button id="star" class="tool" aria-pressed="false" aria-label="Save this place" title="Save this place (F)"><svg viewBox="0 0 24 24"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/></svg></button></div>
+    <p id="when" class="when">&nbsp;</p>
+    <div class="now"><span id="temp" class="temp">–</span><span id="icon" class="heroicon"></span></div>
+    <p id="cond" class="cond">&nbsp;</p>
+    <p id="story" class="story"></p>
+    <ul id="alerts" class="alerts"></ul>
+  </section>
+
+  <nav id="saved" class="saved" aria-label="Saved places"></nav>
+
+  <div class="grid">
+    <section class="card wide" aria-labelledby="h-chart">
+      <div class="head"><h2 id="h-chart">Next five days</h2>
+        <div id="metrics" class="tabs" role="group" aria-label="Chart measure"></div></div>
+      <div id="chart" class="chart"></div>
+    </section>
+    <section class="card side" aria-labelledby="h-days"><h2 id="h-days">Day by day</h2><div id="days"></div></section>
+
+    <section class="card q" aria-labelledby="h-sun"><h2 id="h-sun">Sun</h2><div id="sun"></div></section>
+    <section class="card q" aria-labelledby="h-wind"><h2 id="h-wind">Wind</h2><div id="wind"></div></section>
+    <section class="card q" aria-labelledby="h-air"><h2 id="h-air">Air quality</h2><div id="air"></div></section>
+    <section class="card q" aria-labelledby="h-moon"><h2 id="h-moon">Moon</h2><div id="moon"></div></section>
+
+    <section class="card wide" aria-labelledby="h-plan"><h2 id="h-plan">Best time to…</h2>
+      <p class="sub">Brighter blocks suit it better. Pick one to jump there.</p><div id="plan"></div></section>
+    <section class="card side" aria-labelledby="h-wear"><h2 id="h-wear">What to wear</h2><div id="wear"></div>
+      <h2 class="second">Comfort</h2><dl id="facts" class="facts"></dl></section>
+
+    <section class="card full" aria-labelledby="h-map">
+      <div class="head"><h2 id="h-map">Live map</h2><div id="layers" class="tabs" role="group" aria-label="Map layer"></div></div>
+      <p class="sub">Shows conditions now. Click anywhere to see the weather there.</p>
+      <div id="map"></div>
+    </section>
+
+    <section class="card full" aria-labelledby="h-comp">
+      <div class="head"><h2 id="h-comp">Compare places</h2><label class="pick">with <select id="versus"></select></label></div>
+      <div id="compare"></div>
+    </section>
+  </div>
+  <footer>Weather data from <a href="https://openweathermap.org" target="_blank" rel="noopener">OpenWeather</a>. Sun and moon times are calculated for each place. <span id="updated"></span></footer>
+</main>
+
+<div class="dock" role="group" aria-label="Travel through the forecast">
+  <button id="play" class="playbtn" aria-label="Play the forecast" title="Play the forecast (Space)"><svg viewBox="0 0 24 24"><path class="p" d="M8 5v14l11-7z"/><path class="s" d="M7 5h3.500v14H7zm6.500 0H17v14h-3.500z"/></svg></button>
+  <div class="track"><div id="ribbon" class="ribbon" aria-hidden="true"></div>
+    <input id="time" type="range" min="0" max="1" step="900" value="0" aria-label="Forecast time"></div>
+  <div class="docktime"><b id="dockwhen">Now</b><button id="tonow" hidden>Back to now</button></div>
+</div>
+
+<dialog id="keys"><h2>Keyboard shortcuts</h2>
+  <dl><dt><kbd>/</kbd></dt><dd>Search</dd><dt><kbd>Space</kbd></dt><dd>Play or pause the forecast</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move one hour</dd><dt><kbd>N</kbd></dt><dd>Back to now</dd><dt><kbd>U</kbd></dt><dd>Switch °F and °C</dd><dt><kbd>F</kbd></dt><dd>Save this place</dd><dt><kbd>L</kbd></dt><dd>Use my location</dd><dt><kbd>S</kbd></dt><dd>Weather sounds</dd><dt><kbd>R</kbd></dt><dd>Read the forecast aloud</dd></dl>
+  <form method="dialog"><button class="solid">Close</button></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/vendor/leaflet.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

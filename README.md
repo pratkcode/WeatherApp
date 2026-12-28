@@ -1,66 +1,44 @@
-# Weather Forecast Web App 🌤️
+# Weather
 
-A simple and interactive web application built with **Flask** that allows users to check the current weather and a short-term forecast for any city. The app fetches data from the **OpenWeatherMap API** and displays it with modern styling, icons, and emojis.
+A weather site you run on your own computer. The original desktop app is still in `main.py`.
 
----
+![Sunset sky above the current weather, saved cities and forecast timeline](docs/sunset.jpg)
 
-## Features
+Drag the timeline and the sky, numbers and advice all move through the next five days.
 
-- Current weather for any city worldwide
-  - Temperature (Celsius or Fahrenheit)
-  - Weather description with emojis
-  - Humidity, wind speed, feels like temperature
-  - Sunrise, sunset, and local time
-- 5-step forecast for upcoming hours
-- Recent cities feature (last 5 searched)
-- Responsive design for mobile and desktop
-- Color-coded background based on weather conditions
-- Clean and modern UI with hover effects
+| Clear night | Rain |
+| --- | --- |
+| ![Starry night sky with the temperature](docs/night.jpg) | ![Rain falling behind the temperature](docs/rain.jpg) |
 
----
+**Charts, day-by-day forecast, sun, wind, air quality and moon**
 
-## Demo
+![Temperature chart beside the daily forecast, with detail cards below](docs/forecast.jpg)
 
-![Screenshot](WeatherApp.png) 
+**Best times for activities, what to wear and a live weather map**
 
----
+![Activity planner and clothing advice above the live map](docs/planner.jpg)
 
-## Tech Stack
+**On a phone**
 
-- **Backend:** Python, Flask
-- **Frontend:** HTML, CSS
-- **API:** OpenWeatherMap
-- **Other:** `requests` library for API calls
+<img src="docs/phone.jpg" alt="Phone layout of the weather page" width="280">
 
----
+## Start it
 
-## Installation & Setup
+Double-click `start.command`, or run:
 
-1. Clone the repository:
+    venv/bin/python server.py
 
-```bash
-git clone https://github.com/yourusername/weather-app.git
-cd weather-app
-```
+It opens http://localhost:8765. Press Ctrl+C to stop. Set `PORT` to use another port.
 
-2. Install dependencies (preferably in a virtual environment):
+## API key
 
-```bash
-pip3 install flask requests
-```
+`server.py` reads `OPENWEATHER_API_KEY` from `.env` and never sends it to the browser. Don't commit `.env`.
+It uses these free OpenWeather endpoints: current weather, 5-day forecast, air pollution forecast, UV index, geocoding and map tiles.
 
-3. Get an API key from OpenWeatherApp and replace the `API_KEY` in `app.py`:
+## Files
 
-```python
-API_KEY = "YOUR_API_KEY"
-```
-
-4. Run the app:
-
-```bash
-python3 app.py
-```
-
-5. Open your browser and go to `https://127.0.0.1:5000/`
-
-
+- `server.py`: serves the page, calls OpenWeather, caches replies
+- `static/app.js`: the page's logic
+- `static/sky.js`: animated sky
+- `static/astro.js`: sun and moon positions
+- `static/icons.js`, `static/sound.js`: weather icons and generated sounds
