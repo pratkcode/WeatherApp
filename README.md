@@ -1,6 +1,6 @@
 # Weather
 
-A weather site you run on your own computer. The original desktop app is still in `main.py`.
+An interactive weather site that runs on Vercel or on your own computer. The original desktop app is still in `main.py`.
 
 ![Sunset sky above the current weather, saved cities and forecast timeline](docs/sunset.jpg)
 
@@ -22,7 +22,12 @@ Drag the timeline and the sky, numbers and advice all move through the next five
 
 <img src="docs/phone.jpg" alt="Phone layout of the weather page" width="280">
 
-## Start it
+## Run it locally
+
+Create a `.env` file containing `OPENWEATHER_API_KEY=your_key`, then set up Python once:
+
+    python3 -m venv venv
+    venv/bin/pip install -r requirements.txt
 
 Double-click `start.command`, or run:
 
@@ -30,14 +35,22 @@ Double-click `start.command`, or run:
 
 It opens http://localhost:8765. Press Ctrl+C to stop. Set `PORT` to use another port.
 
+## Put it on Vercel
+
+1. Import the GitHub repo in Vercel. `vercel.json` already holds the build settings.
+2. In **Settings > Environment Variables**, add `OPENWEATHER_API_KEY`.
+3. Redeploy, because new variables only apply to new deployments.
+
 ## API key
 
-`server.py` reads `OPENWEATHER_API_KEY` from `.env` and never sends it to the browser. Don't commit `.env`.
+The key is read from the environment or `.env` and is never sent to the browser. Don't commit `.env`.
 It uses these free OpenWeather endpoints: current weather, 5-day forecast, air pollution forecast, UV index, geocoding and map tiles.
 
 ## Files
 
-- `server.py`: serves the page, calls OpenWeather, caches replies
+- `weather/core.py`: calls OpenWeather and caches replies
+- `api/`: one small Vercel function per route
+- `server.py`: local server
 - `static/app.js`: the page's logic
 - `static/sky.js`: animated sky
 - `static/astro.js`: sun and moon positions

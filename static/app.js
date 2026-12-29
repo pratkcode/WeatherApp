@@ -15,7 +15,7 @@ const store = {
 async function api(path, params) {
   let r;
   try { r = await fetch(`/api/${path}?${new URLSearchParams(params)}`); }
-  catch { throw new Error('Can\'t reach the weather server. Is server.py still running?'); }
+  catch { throw new Error('Can\'t reach the weather server. Check your connection and try again.'); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
   return data;
@@ -379,7 +379,7 @@ let map, pin, overlay, layer = 'precipitation_new';
 function setLayer(name) {
   layer = name; $('#layers').innerHTML = Object.entries(LAYERS).map(([k, v]) => `<button data-l="${k}" aria-pressed="${k === name}">${v}</button>`).join('');
   if (!map) return; const old = overlay;
-  overlay = L.tileLayer(`/api/tile/${name}/{z}/{x}/{y}.png`, { className: 'wxlayer', maxZoom: 12, attribution: 'Weather © OpenWeather' }).addTo(map);
+  overlay = L.tileLayer(`/api/tile?layer=${name}&z={z}&x={x}&y={y}`, { className: 'wxlayer', maxZoom: 12, attribution: 'Weather © OpenWeather' }).addTo(map);
   if (old) setTimeout(() => old.remove(), 400);
 }
 function initMap() {

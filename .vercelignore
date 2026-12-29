@@ -1,0 +1,8 @@
+# Only needed on your own computer
+.env
+venv
+main.py
+server.py
+start.command
+recent.txt
+docs

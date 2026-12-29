@@ -7,11 +7,13 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import Qt
 
+from weather.core import load_key
+
 
 class WeatherApp(QWidget):
     def __init__(self):
         super().__init__()
-        self.api_key = "321a86bed1bbac71338dec7d6581d1dd"
+        self.api_key = load_key()
         self.unit_is_fahrenheit = True
 
         #UI
